@@ -1,0 +1,494 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Agentic Design Sprint — Feedback Dashboard</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { background: #0F1A2E; font-family: 'Inter', -apple-system, sans-serif; color: #E8ECF1; }
+  :root {
+    --navy: #1B2A4A; --cyan: #00BCD4; --cyan-light: #4DD0E1;
+    --yellow: #FFD54F; --green: #4CAF50; --green-light: #81C784;
+    --red: #EF5350; --red-light: #EF9A9A; --orange: #FF9800;
+    --purple: #7E57C2; --bg: #0F1A2E; --card: #162035; --card-border: #1E2D4D;
+    --text-primary: #E8ECF1; --text-secondary: #8A9BB5; --text-muted: #5A6D89;
+  }
+  .header { padding: 28px 32px 20px; border-bottom: 1px solid var(--card-border); }
+  .header-row { display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 12px; }
+  h1 { font-size: 22px; font-weight: 700; }
+  .subtitle { margin-top: 4px; font-size: 13px; color: var(--text-secondary); }
+  .container { padding: 20px 32px 40px; max-width: 1200px; margin: 0 auto; }
+  .grid-5 { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; margin-bottom: 20px; }
+  .grid-3 { display: grid; grid-template-columns: 2fr 1fr 2fr; gap: 12px; margin-bottom: 20px; }
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 20px; }
+  .grid-2-items { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+  .card { background: var(--card); border: 1px solid var(--card-border); border-radius: 12px; padding: 20px 24px; }
+  .card h3 { margin: 0 0 4px; font-size: 15px; font-weight: 600; }
+  .card .card-sub { margin: 0 0 16px; font-size: 12px; color: var(--text-secondary); }
+  .stat { text-align: center; padding: 12px 8px; }
+  .stat-value { font-size: 32px; font-weight: 700; line-height: 1.1; }
+  .stat-label { font-size: 13px; color: var(--text-primary); margin-top: 4px; }
+  .stat-sub { font-size: 11px; color: var(--text-secondary); margin-top: 2px; }
+  .badge { display: inline-block; font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 4px; letter-spacing: 0.3px; }
+  .badge-high { color: var(--red); background: rgba(239,83,80,0.12); }
+  .badge-med { color: var(--orange); background: rgba(255,152,0,0.12); }
+  .badge-low { color: var(--yellow); background: rgba(255,213,79,0.12); }
+  .badge-day { color: var(--cyan-light); background: rgba(0,188,212,0.1); }
+  .badge-cat { color: var(--purple); background: rgba(126,87,194,0.12); }
+  .badge-gray { color: var(--text-secondary); background: rgba(138,155,181,0.12); }
+  .freq-dots { display: inline-flex; gap: 3px; align-items: center; }
+  .freq-dot { width: 7px; height: 7px; border-radius: 50%; }
+  .freq-dot.on { background: var(--cyan); }
+  .freq-dot.off { background: var(--card-border); }
+  .freq-label { font-size: 11px; color: var(--text-secondary); margin-left: 4px; }
+  .positive-item { padding: 10px 14px; border-radius: 8px; background: rgba(76,175,80,0.06); border: 1px solid rgba(76,175,80,0.15); }
+  .negative-item { padding: 10px 14px; border-radius: 8px; display: grid; grid-template-columns: 1fr auto; gap: 12px; align-items: start; }
+  .negative-item.sev-high { background: rgba(239,83,80,0.12); border: 1px solid rgba(239,83,80,0.13); }
+  .negative-item.sev-med { background: rgba(255,152,0,0.12); border: 1px solid rgba(255,152,0,0.13); }
+  .negative-item.sev-low { background: rgba(255,213,79,0.12); border: 1px solid rgba(255,213,79,0.13); }
+  .item-text { font-size: 13px; color: var(--text-primary); margin-bottom: 6px; }
+  .item-meta { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .item-meta span { font-size: 11px; color: var(--text-secondary); }
+  .item-right { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; }
+  .neg-list { display: flex; flex-direction: column; gap: 6px; }
+  .filter-bar { display: flex; gap: 8px; margin-bottom: 16px; flex-wrap: wrap; }
+  .filter-btn { background: var(--card); color: var(--text-secondary); border: 1px solid var(--card-border); border-radius: 6px; padding: 6px 14px; font-size: 12px; cursor: pointer; font-weight: 600; font-family: inherit; }
+  .filter-btn.active { background: var(--cyan); color: var(--navy); border-color: var(--cyan); }
+  .clear-btn { background: rgba(239,83,80,0.15); color: var(--red); border: none; border-radius: 6px; padding: 6px 12px; font-size: 12px; cursor: pointer; font-weight: 600; font-family: inherit; }
+  .active-filters { margin-bottom: 16px; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; font-size: 12px; color: var(--text-secondary); }
+  .section-title { font-size: 16px; font-weight: 600; margin: 28px 0 12px; }
+  .bar-chart { width: 100%; }
+  .bar-row { display: flex; align-items: center; gap: 12px; margin-bottom: 8px; }
+  .bar-label { width: 140px; font-size: 13px; color: var(--text-primary); flex-shrink: 0; }
+  .bar-track { flex: 1; background: var(--card-border); border-radius: 4px; height: 20px; overflow: hidden; display: flex; }
+  .bar-segment { height: 100%; transition: width 0.3s; }
+  .bar-value { width: 50px; font-size: 12px; color: var(--text-secondary); text-align: right; flex-shrink: 0; }
+  .sentiment-bars { display: flex; gap: 8px; align-items: flex-end; height: 160px; padding: 0 8px; }
+  .sent-day { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 4px; }
+  .sent-stack { display: flex; flex-direction: column-reverse; align-items: center; gap: 2px; width: 100%; }
+  .sent-bar { width: 100%; border-radius: 3px 3px 0 0; min-height: 2px; transition: height 0.3s; cursor: pointer; }
+  .sent-bar:hover { opacity: 0.8; }
+  .sent-label { font-size: 12px; color: var(--text-secondary); margin-top: 4px; }
+  .pie-container { display: flex; justify-content: center; align-items: center; gap: 24px; padding: 16px 0; }
+  .pie-chart { position: relative; width: 140px; height: 140px; }
+  .pie-legend { display: flex; flex-direction: column; gap: 8px; }
+  .pie-legend-item { display: flex; align-items: center; gap: 8px; font-size: 12px; cursor: pointer; }
+  .pie-legend-dot { width: 10px; height: 10px; border-radius: 50%; }
+  .participant-card { padding: 12px 14px; border-radius: 8px; background: rgba(0,188,212,0.04); border: 1px solid var(--card-border); }
+  .participant-name { font-size: 13px; font-weight: 600; }
+  .participant-role { font-size: 11px; color: var(--text-secondary); margin-bottom: 8px; }
+  .confidence-bar { display: flex; gap: 3px; }
+  .conf-block { width: 20px; height: 20px; border-radius: 4px; display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 600; }
+  .conf-on { background: var(--cyan); color: var(--navy); }
+  .conf-off { background: var(--card-border); color: var(--text-muted); }
+  .participant-days { font-size: 11px; color: var(--text-secondary); margin-top: 4px; }
+  .pattern-card { padding: 10px 14px; border-radius: 8px; }
+  .pattern-header { display: flex; justify-content: space-between; align-items: start; margin-bottom: 6px; }
+  .pattern-text { font-size: 13px; color: var(--text-primary); flex: 1; margin-right: 8px; }
+  .pattern-meta { display: flex; gap: 8px; align-items: center; }
+  .pattern-meta span { font-size: 11px; color: var(--text-secondary); }
+  .footer { margin-top: 24px; padding: 16px 0; border-top: 1px solid var(--card-border); display: flex; justify-content: space-between; align-items: center; font-size: 11px; color: var(--text-muted); }
+  .badges-row { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+  @media (max-width: 900px) {
+    .grid-5 { grid-template-columns: repeat(3, 1fr); }
+    .grid-3 { grid-template-columns: 1fr; }
+    .grid-2 { grid-template-columns: 1fr; }
+    .grid-2-items { grid-template-columns: 1fr; }
+    .grid-4 { grid-template-columns: repeat(2, 1fr); }
+  }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-row">
+    <div>
+      <h1>Agentic Design Sprint — Feedback Dashboard</h1>
+      <p class="subtitle">Internal dry run · April 7–10, 2026 · 8 participants · Participant feedback only</p>
+    </div>
+    <div class="badges-row">
+      <span class="badge badge-gray">Facilitators excluded</span>
+      <span class="badge badge-gray">Workflow content excluded</span>
+    </div>
+  </div>
+</div>
+
+<div class="container" id="app"></div>
+
+<script>
+// ─── DATA ────────────────────────────────────────────────────────────────────
+
+const PARTICIPANTS = [
+  { name: "Julie Rasmussen", role: "Sprint participant", days: "1–4", confidence: 3 },
+  { name: "Amanda Lundius", role: "Co-facilitator / participant", days: "1–4 (partial D2)", confidence: 5 },
+  { name: "Marcel Petrov", role: "UX designer, Finatics (ext.)", days: "1–4", confidence: null },
+  { name: "Daniel Barfuss", role: "New team member (3rd day)", days: "1–4", confidence: null },
+  { name: "Cristina Iftode", role: "Front-end developer", days: "1–3", confidence: null },
+  { name: "Jonathan Gray", role: "Product advisor (acting PM)", days: "1–2, 4", confidence: 4 },
+  { name: "Otto Mäenpää", role: "Engineer, AI team", days: "1–2, 4", confidence: null },
+  { name: "Frida Värnlund", role: "Participant", days: "2, 4", confidence: 4 },
+  { name: "Anonymous", role: "Survey respondent", days: "1–4", confidence: 4 },
+];
+
+const DAY_USEFULNESS = [
+  { day: "Day 1", vU: 4, sU: 1, nU: 0 },
+  { day: "Day 2", vU: 4, sU: 1, nU: 0 },
+  { day: "Day 3", vU: 2, sU: 2, nU: 1 },
+  { day: "Day 4", vU: 3, sU: 2, nU: 0 },
+];
+
+const IMPROVEMENT_AREAS = [
+  { area: "Handoff between days", count: 4 },
+  { area: "Exercise instructions / clarity", count: 3 },
+  { area: "Flow between exercises", count: 3 },
+  { area: "Time allocation", count: 2 },
+  { area: "Facilitation guidance", count: 1 },
+];
+
+const ITEMS = [
+  {d:1,t:"pos",c:"Exercise Design",x:"Exercise sequence and logical build-up made sense",w:"Amanda, Julie",f:2},
+  {d:1,t:"pos",c:"Time Management",x:"Time allocation felt right overall",w:"Amanda, Julie",f:2},
+  {d:1,t:"pos",c:"Exercise Design",x:"Smooth handoff between exercises",w:"Amanda, Julie",f:2},
+  {d:1,t:"pos",c:"Exercise Design",x:"Agent definition exercise (tools + access rights) made the concept tangible and concrete",w:"Daniel, Group",f:5},
+  {d:1,t:"pos",c:"Exercise Design",x:"Workflow optimization and agent definition were the most useful exercises of the entire sprint",w:"Daniel",f:1},
+  {d:1,t:"pos",c:"Exercise Design",x:"Red Pen Review concept — optimizing before automating",w:"Group",f:5},
+  {d:1,t:"pos",c:"Facilitation",x:"Warm-up exercise (Miro profile + role grid) worked as icebreaker",w:"Group",f:5},
+  {d:1,t:"neg",c:"Instructions",x:"Agent vs. workflow intro came way too late — need it before voting",w:"Julie, Amanda, Frida",s:"HIGH",f:3},
+  {d:1,t:"neg",c:"Instructions",x:"Purpose statement missing before exercises — 'felt kinda blind going in'",w:"Julie, Amanda, Jonathan",s:"MED",f:3},
+  {d:1,t:"neg",c:"Instructions",x:"'Question necessary steps' exercise unclear — didn't know what to do",w:"Julie, Amanda",s:"MED",f:2},
+  {d:1,t:"neg",c:"Template",x:"Keep/Delete stickers visible too early — caused premature use and confusion",w:"Julie",s:"MED",f:1},
+  {d:1,t:"neg",c:"Exercise Design",x:"Voting for 'agents' before discussing agents vs. AI workflows — sequence backwards",w:"Julie, Amanda",s:"HIGH",f:2},
+  {d:1,t:"neg",c:"Template",x:"Input/Output/Action exercise — needs separate rows, journey got messy",w:"Julie, Amanda",s:"MED",f:2},
+  {d:1,t:"neg",c:"Content",x:"Need examples from other workflows/domains to see the pattern",w:"Julie, Amanda",s:"MED",f:2},
+  {d:1,t:"neg",c:"Logistics",x:"Miro access not set up pre-day — cost ~10 min",w:"Marcel, Cristina, Multiple",s:"LOW",f:4},
+  {d:1,t:"neg",c:"Instructions",x:"'You\u2019ve just defined your agents' came as a surprise — build toward it explicitly",w:"Julie",s:"MED",f:1},
+  {d:1,t:"neg",c:"Template",x:"Board design inconsistent with other Visma templates",w:"Julie",s:"LOW",f:1},
+  {d:1,t:"neg",c:"Template",x:"Agentic scoring tool needs visual clarity (empty dots) and clearer labels",w:"Julie",s:"LOW",f:1},
+  {d:2,t:"pos",c:"Exercise Design",x:"Bad bot case studies icebreaker — 'so good to spend time with tangible examples'",w:"Julie",f:1},
+  {d:2,t:"pos",c:"Exercise Design",x:"Exercise sequence made sense overall",w:"Amanda, Frida",f:2},
+  {d:2,t:"pos",c:"Facilitation",x:"Lots of group discussion — Frida found this very valuable",w:"Frida",f:1},
+  {d:2,t:"pos",c:"Exercise Design",x:"Classifying agents vs. smart workflows generated productive debate",w:"Group",f:5},
+  {d:2,t:"pos",c:"Exercise Design",x:"Human touch point exercise articulated where automation shouldn\u2019t replace humans",w:"Group",f:5},
+  {d:2,t:"neg",c:"Exercise Design",x:"Exercises 3, 4, 5 felt repetitive — overlap within Day 2 and with Day 1",w:"Julie, Frida, Amanda",s:"HIGH",f:3},
+  {d:2,t:"neg",c:"Structure",x:"Day 2 tried to do too much — not enough time for discussions",w:"Julie, Amanda",s:"HIGH",f:2},
+  {d:2,t:"neg",c:"Instructions",x:"Instructions not located where the exercise is — too far away",w:"Julie",s:"MED",f:1},
+  {d:2,t:"neg",c:"Exercise Design",x:"Missing cross-team presentations — teams never presented to each other",w:"Julie, Frida",s:"MED",f:2},
+  {d:2,t:"neg",c:"Time Management",x:"Not enough debrief time after breakout rooms",w:"Julie, Frida",s:"MED",f:2},
+  {d:2,t:"neg",c:"Content",x:"Need more examples for agent vs. workflow classification + guardrails",w:"Julie",s:"MED",f:1},
+  {d:2,t:"neg",c:"Template",x:"Exercise 4 (must-have gates) — layout confused instructions with content",w:"Julie",s:"MED",f:1},
+  {d:2,t:"neg",c:"Template",x:"Agent summary card not easily formatted to copy information",w:"Julie",s:"LOW",f:1},
+  {d:2,t:"neg",c:"Exercise Design",x:"Summary exercise asked for '1 biggest risk' when teams had 2 failure modes — mismatch",w:"Julie",s:"LOW",f:1},
+  {d:2,t:"neg",c:"Structure",x:"Need shared agent scope definition maintained as SSOT throughout",w:"Marcel, Anonymous",s:"HIGH",f:3},
+  {d:3,t:"pos",c:"Exercise Design",x:"HITL storyboarding made human roles explicit and gave useful structure",w:"Group",f:5},
+  {d:3,t:"pos",c:"Exercise Design",x:"Failure mode analysis generated strong, specific discussion — realistic scenarios",w:"Cristina, Group",f:5},
+  {d:3,t:"pos",c:"Exercise Design",x:"Scripting scenarios (data-in, data-out, outcome) concept for testing",w:"Group",f:5},
+  {d:3,t:"neg",c:"Structure",x:"Incomplete Day 2 outputs caused backtracking — compounding negative effect",w:"Julie, Amanda, Marcel, Daniel, Frida",s:"HIGH",f:5},
+  {d:3,t:"neg",c:"Exercise Design",x:"Failure mode selection repeated from Day 2 — unclear why doing it again",w:"Julie",s:"MED",f:1},
+  {d:3,t:"neg",c:"Exercise Design",x:"Prototype suggestions randomly placed without discussion — full group format didn\u2019t work",w:"Julie",s:"MED",f:1},
+  {d:3,t:"neg",c:"Structure",x:"Switching teams between agents mid-sprint loses context",w:"Julie",s:"MED",f:1},
+  {d:3,t:"neg",c:"Structure",x:"Prototype fidelity mismatch — need flowcharts/user journeys, not fragile interactive prototypes",w:"Julie, Marcel, Amanda, Group",s:"HIGH",f:5},
+  {d:3,t:"neg",c:"Exercise Design",x:"Prototype components not defined before building started",w:"Julie",s:"HIGH",f:1},
+  {d:3,t:"neg",c:"Instructions",x:"Exercise 1: unclear where to put sticky notes and how they differ from existing ones",w:"Julie",s:"MED",f:1},
+  {d:3,t:"neg",c:"Facilitation",x:"Full group exercises without breakout rooms — 'people don\u2019t talk, we don\u2019t discuss'",w:"Julie",s:"MED",f:1},
+  {d:3,t:"neg",c:"Structure",x:"Exercises could merge with Day 2 — e.g. happy path exercise overlaps",w:"Anonymous",s:"MED",f:1},
+  {d:4,t:"pos",c:"Exercise Design",x:"KPIs and acceptance levels — 'critical and should not be removed'",w:"Marcel, Amanda",f:2},
+  {d:4,t:"pos",c:"Content",x:"'Acceptance level' reframe (replacing 'accuracy threshold') landed well",w:"Group",f:5},
+  {d:4,t:"pos",c:"Template",x:"Day 4 template very easy to understand — 'this day was much more clear'",w:"Julie",f:1},
+  {d:4,t:"pos",c:"Exercise Design",x:"Exercise sequence, time allocation, handoffs all rated positively",w:"Amanda, Julie",f:2},
+  {d:4,t:"pos",c:"Exercise Design",x:"Autonomy evolution roadmap — 'potentially interesting' for real product work",w:"Marcel",f:1},
+  {d:4,t:"pos",c:"Facilitation",x:"Usability test structure (happy \u2192 unhappy \u2192 trust) with color-coded notes",w:"Group",f:5},
+  {d:4,t:"neg",c:"Template",x:"Exercises designed for 1 agent but sprint produced 2 — need parallel tracks",w:"Julie",s:"MED",f:1},
+  {d:4,t:"neg",c:"Content",x:"Need risk classification before setting acceptance levels + good examples",w:"Julie, Marcel, Daniel",s:"MED",f:3},
+  {d:4,t:"neg",c:"Content",x:"Trust = more than accuracy — need explainability, transparency pillars before KPIs",w:"Marcel, Daniel",s:"MED",f:2},
+  {d:4,t:"neg",c:"Structure",x:"Missing end-to-end wrap-up connecting Day 4 back to Day 1",w:"Jonathan",s:"LOW",f:1},
+  {d:4,t:"neg",c:"Exercise Design",x:"Overlap with Day 2 exercises — 'isn\u2019t this similar to what we did?'",w:"Julie",s:"LOW",f:1},
+  {d:4,t:"neg",c:"Content",x:"Metrics exercise needs clarity on how participants should think about it",w:"Amanda",s:"MED",f:1},
+];
+
+const PATTERNS = [
+  {p:"Day 2 scope too large \u2192 incomplete outputs cascade to Days 3\u20134",w:"Julie, Amanda, Frida, Marcel, Daniel",f:5,s:"HIGH"},
+  {p:"Exercise overlap and repetition across Days 1\u20133",w:"Julie, Frida, Amanda",f:3,s:"HIGH"},
+  {p:"Instructions need micro-guidance (where, what color, which row)",w:"Julie, Amanda",f:3,s:"MED"},
+  {p:"Shared agent scope definition missing throughout sprint",w:"Marcel, Julie, Daniel, Anonymous",f:4,s:"HIGH"},
+  {p:"Template inconsistency with Visma standards",w:"Julie",f:1,s:"LOW"},
+  {p:"Traditional sprint format may not fit agentic design",w:"Amanda, Julie, Group",f:4,s:"HIGH"},
+];
+
+// ─── STATE ───────────────────────────────────────────────────────────────────
+
+let state = { day: null, severity: null, category: null };
+
+function setState(key, val) {
+  state[key] = state[key] === val ? null : val;
+  render();
+}
+function clearFilters() { state = { day: null, severity: null, category: null }; render(); }
+
+// ─── HELPERS ─────────────────────────────────────────────────────────────────
+
+function freqDots(count, max=5) {
+  let h = '<span class="freq-dots">';
+  for (let i = 0; i < max; i++) h += `<span class="freq-dot ${i < count ? 'on' : 'off'}"></span>`;
+  h += `<span class="freq-label">${count}/${max}</span></span>`;
+  return h;
+}
+
+function badge(text, cls) { return `<span class="badge ${cls}">${text}</span>`; }
+function sevBadge(s) { return badge(s, 'badge-' + s.toLowerCase()); }
+
+function filtered() {
+  return ITEMS.filter(i => {
+    if (state.day && i.d !== state.day) return false;
+    if (state.severity && i.s !== state.severity) return false;
+    if (state.category && i.c !== state.category) return false;
+    return true;
+  });
+}
+
+// ─── SVG PIE CHART ───────────────────────────────────────────────────────────
+
+function svgPie(data, size=140) {
+  const total = data.reduce((s,d) => s + d.value, 0);
+  const cx = size/2, cy = size/2, r = size/2 - 5, ir = r * 0.5;
+  let cumAngle = -Math.PI/2;
+  let paths = '';
+  data.forEach(d => {
+    const angle = (d.value / total) * 2 * Math.PI;
+    const gap = 0.03;
+    const sa = cumAngle + gap;
+    const ea = cumAngle + angle - gap;
+    const x1o = cx + r * Math.cos(sa), y1o = cy + r * Math.sin(sa);
+    const x2o = cx + r * Math.cos(ea), y2o = cy + r * Math.sin(ea);
+    const x1i = cx + ir * Math.cos(ea), y1i = cy + ir * Math.sin(ea);
+    const x2i = cx + ir * Math.cos(sa), y2i = cy + ir * Math.sin(sa);
+    const large = angle > Math.PI ? 1 : 0;
+    paths += `<path d="M${x1o},${y1o} A${r},${r} 0 ${large} 1 ${x2o},${y2o} L${x1i},${y1i} A${ir},${ir} 0 ${large} 0 ${x2i},${y2i} Z" fill="${d.color}" style="cursor:pointer" onclick="setState('severity','${d.name}')"/>`;
+    cumAngle += angle;
+  });
+  return `<svg width="${size}" height="${size}" viewBox="0 0 ${size} ${size}">${paths}</svg>`;
+}
+
+// ─── RENDER ──────────────────────────────────────────────────────────────────
+
+function render() {
+  const items = filtered();
+  const pos = items.filter(i => i.t === 'pos');
+  const neg = items.filter(i => i.t === 'neg');
+  const allNeg = ITEMS.filter(i => i.t === 'neg');
+  const allPos = ITEMS.filter(i => i.t === 'pos');
+  const hasFilters = state.day || state.severity || state.category;
+
+  const sevData = [
+    { name: "HIGH", value: allNeg.filter(i => i.s === "HIGH").length, color: "var(--red)" },
+    { name: "MED", value: allNeg.filter(i => i.s === "MED").length, color: "var(--orange)" },
+    { name: "LOW", value: allNeg.filter(i => i.s === "LOW").length, color: "var(--yellow)" },
+  ];
+
+  const confParticipants = PARTICIPANTS.filter(p => p.confidence);
+  const avgConf = (confParticipants.reduce((s,p) => s + p.confidence, 0) / confParticipants.length).toFixed(1);
+
+  // Category counts
+  const catMap = {};
+  neg.forEach(i => {
+    if (!catMap[i.c]) catMap[i.c] = { name: i.c, count: 0, high: 0 };
+    catMap[i.c].count++;
+    if (i.s === 'HIGH') catMap[i.c].high++;
+  });
+  const cats = Object.values(catMap).sort((a,b) => b.count - a.count);
+  const maxCat = Math.max(...cats.map(c => c.count), 1);
+
+  // Day sentiment
+  const dayData = [1,2,3,4].map(d => {
+    const di = ITEMS.filter(i => i.d === d);
+    return { day: d, pos: di.filter(i => i.t === 'pos').length, neg: di.filter(i => i.t === 'neg').length };
+  });
+  const maxSent = Math.max(...dayData.map(d => Math.max(d.pos, d.neg)));
+
+  let html = '';
+
+  // ─── KPI Row
+  html += `<div class="grid-5">
+    <div class="card"><div class="stat"><div class="stat-value" style="color:var(--cyan)">${avgConf}</div><div class="stat-label">Avg. Confidence</div><div class="stat-sub">out of 5</div></div></div>
+    <div class="card"><div class="stat"><div class="stat-value">${ITEMS.length}</div><div class="stat-label">Total Feedback Items</div><div class="stat-sub">${allPos.length} positive · ${allNeg.length} to improve</div></div></div>
+    <div class="card"><div class="stat"><div class="stat-value" style="color:var(--red)">${sevData[0].value}</div><div class="stat-label">HIGH Severity</div><div class="stat-sub">structural blockers</div></div></div>
+    <div class="card"><div class="stat"><div class="stat-value" style="color:var(--orange)">${sevData[1].value}</div><div class="stat-label">MED Severity</div><div class="stat-sub">clarity & quality</div></div></div>
+    <div class="card"><div class="stat"><div class="stat-value" style="color:var(--yellow)">${sevData[2].value}</div><div class="stat-label">LOW Severity</div><div class="stat-sub">polish & logistics</div></div></div>
+  </div>`;
+
+  // ─── Active filters
+  if (hasFilters) {
+    html += `<div class="active-filters">
+      <button class="clear-btn" onclick="clearFilters()">Clear filters</button>
+      <span>Active:</span>
+      ${state.day ? badge('Day ' + state.day, 'badge-day') : ''}
+      ${state.severity ? sevBadge(state.severity) : ''}
+      ${state.category ? badge(state.category, 'badge-cat') : ''}
+      <span>\u2192 ${items.length} items shown</span>
+    </div>`;
+  }
+
+  // ─── Charts row
+  html += `<div class="grid-3">`;
+
+  // Sentiment bars
+  html += `<div class="card"><h3>Sentiment by Day</h3><p class="card-sub">Click a bar to filter</p>
+    <div class="sentiment-bars">
+    ${dayData.map(d => `<div class="sent-day">
+      <div class="sent-stack" style="height:140px">
+        <div class="sent-bar" style="height:${d.pos/maxSent*100}%;background:var(--green-light)" onclick="setState('day',${d.d})" title="${d.pos} went well"></div>
+        <div class="sent-bar" style="height:${d.neg/maxSent*100}%;background:var(--red-light)" onclick="setState('day',${d.d})" title="${d.neg} needs improvement"></div>
+      </div>
+      <span class="sent-label">Day ${d.day}</span>
+    </div>`).join('')}
+    </div>
+    <div style="display:flex;gap:16px;justify-content:center;margin-top:8px;font-size:11px">
+      <span style="color:var(--green-light)">\u25CF Went well</span>
+      <span style="color:var(--red-light)">\u25CF Needs improvement</span>
+    </div>
+  </div>`;
+
+  // Severity pie
+  html += `<div class="card"><h3>Severity Split</h3><p class="card-sub">Click to filter</p>
+    <div class="pie-container">
+      <div>${svgPie([
+        {name:"HIGH",value:sevData[0].value,color:"#EF5350"},
+        {name:"MED",value:sevData[1].value,color:"#FF9800"},
+        {name:"LOW",value:sevData[2].value,color:"#FFD54F"}
+      ])}</div>
+    </div>
+    <div style="display:flex;justify-content:center;gap:12px">
+      ${sevData.map(d => `<span style="font-size:11px;color:${d.color};cursor:pointer" onclick="setState('severity','${d.name}')">\u25CF ${d.name} (${d.value})</span>`).join('')}
+    </div>
+  </div>`;
+
+  // Usefulness ratings
+  html += `<div class="card"><h3>Day Usefulness Ratings</h3><p class="card-sub">Survey responses (5 respondents)</p>
+    <div class="bar-chart">
+    ${DAY_USEFULNESS.map(d => {
+      const total = d.vU + d.sU + d.nU;
+      return `<div class="bar-row">
+        <span class="bar-label">${d.day}</span>
+        <div class="bar-track">
+          <div class="bar-segment" style="width:${d.vU/5*100}%;background:var(--green)" title="Very useful: ${d.vU}"></div>
+          <div class="bar-segment" style="width:${d.sU/5*100}%;background:var(--yellow)" title="Somewhat useful: ${d.sU}"></div>
+          <div class="bar-segment" style="width:${d.nU/5*100}%;background:var(--red)" title="Not very useful: ${d.nU}"></div>
+        </div>
+        <span class="bar-value">${total}/5</span>
+      </div>`;
+    }).join('')}
+    </div>
+    <div style="display:flex;gap:16px;justify-content:center;margin-top:12px;font-size:11px">
+      <span style="color:var(--green)">\u25CF Very useful</span>
+      <span style="color:var(--yellow)">\u25CF Somewhat</span>
+      <span style="color:var(--red)">\u25CF Not very</span>
+    </div>
+  </div>`;
+
+  html += `</div>`;
+
+  // ─── Categories + improvement areas
+  html += `<div class="grid-2">`;
+
+  // Issue categories
+  html += `<div class="card"><h3>Issue Categories</h3><p class="card-sub">Click to filter</p>
+    <div class="bar-chart">
+    ${cats.map(c => `<div class="bar-row" style="cursor:pointer" onclick="setState('category','${c.name}')">
+      <span class="bar-label">${c.name}</span>
+      <div class="bar-track">
+        <div class="bar-segment" style="width:${c.count/maxCat*100}%;background:var(--cyan);border-radius:4px"></div>
+      </div>
+      <span class="bar-value">${c.count}${c.high ? ' <span style="color:var(--red)">(' + c.high + ' H)</span>' : ''}</span>
+    </div>`).join('')}
+    </div>
+  </div>`;
+
+  // Improvement areas
+  html += `<div class="card"><h3>Survey: Most-Cited Improvement Areas</h3><p class="card-sub">Pre-defined options from survey (5 respondents)</p>
+    <div class="bar-chart">
+    ${IMPROVEMENT_AREAS.map(a => `<div class="bar-row">
+      <span class="bar-label">${a.area}</span>
+      <div class="bar-track">
+        <div class="bar-segment" style="width:${a.count/5*100}%;background:var(--cyan);border-radius:4px"></div>
+      </div>
+      <span class="bar-value">${a.count}/5</span>
+    </div>`).join('')}
+    </div>
+  </div>`;
+
+  html += `</div>`;
+
+  // ─── Day-by-Day Breakdown
+  html += `<h2 class="section-title">Day-by-Day Breakdown</h2>`;
+  html += `<div class="filter-bar">
+    ${[null,1,2,3,4].map(d => `<button class="filter-btn ${state.day === d ? 'active' : ''}" onclick="setState('day',${d})">${d ? 'Day ' + d : 'All Days'}</button>`).join('')}
+  </div>`;
+
+  // Positive
+  html += `<div class="card" style="margin-bottom:12px"><h3>What Went Well${state.day ? ' — Day ' + state.day : ''}</h3><p class="card-sub">${pos.length} items</p>
+    <div class="grid-2-items">
+    ${pos.map(i => `<div class="positive-item">
+      <div class="item-text">${i.x}</div>
+      <div class="item-meta">${badge('Day '+i.d,'badge-day')} <span>${i.w}</span> ${freqDots(i.f)}</div>
+    </div>`).join('')}
+    </div>
+  </div>`;
+
+  // Negative
+  const sortedNeg = [...neg].sort((a,b) => {
+    const sv = {HIGH:0,MED:1,LOW:2};
+    if (sv[a.s] !== sv[b.s]) return sv[a.s] - sv[b.s];
+    return b.f - a.f;
+  });
+  html += `<div class="card" style="margin-bottom:12px"><h3>Needs Improvement${state.day ? ' — Day ' + state.day : ''}</h3><p class="card-sub">${neg.length} items · sorted by severity then frequency</p>
+    <div class="neg-list">
+    ${sortedNeg.map(i => `<div class="negative-item sev-${i.s.toLowerCase()}">
+      <div>
+        <div class="item-text">${i.x}</div>
+        <div class="item-meta">${badge('Day '+i.d,'badge-day')} ${badge(i.c,'badge-cat')} <span>${i.w}</span></div>
+      </div>
+      <div class="item-right">${sevBadge(i.s)} ${freqDots(i.f)}</div>
+    </div>`).join('')}
+    </div>
+  </div>`;
+
+  // Participants
+  html += `<div class="card" style="margin-bottom:12px"><h3>Participant Overview</h3><p class="card-sub">Confidence ratings from survey respondents</p>
+    <div class="grid-4">
+    ${confParticipants.map(p => `<div class="participant-card">
+      <div class="participant-name">${p.name}</div>
+      <div class="participant-role">${p.role}</div>
+      <div class="confidence-bar">${[1,2,3,4,5].map(s => `<div class="conf-block ${s <= p.confidence ? 'conf-on' : 'conf-off'}">${s}</div>`).join('')}</div>
+      <div class="participant-days">Days: ${p.days}</div>
+    </div>`).join('')}
+    </div>
+  </div>`;
+
+  // Cross-Day Patterns
+  html += `<div class="card"><h3>Cross-Day Patterns</h3><p class="card-sub">Structural issues raised by multiple participants across the sprint</p>
+    <div class="grid-2-items">
+    ${PATTERNS.map(p => `<div class="pattern-card sev-${p.s.toLowerCase()}" style="background:${p.s==='HIGH'?'rgba(239,83,80,0.12)':p.s==='MED'?'rgba(255,152,0,0.12)':'rgba(255,213,79,0.12)'};border:1px solid ${p.s==='HIGH'?'rgba(239,83,80,0.13)':p.s==='MED'?'rgba(255,152,0,0.13)':'rgba(255,213,79,0.13)'}">
+      <div class="pattern-header">
+        <div class="pattern-text">${p.p}</div>
+        ${sevBadge(p.s)}
+      </div>
+      <div class="pattern-meta"><span>${p.w}</span> ${freqDots(p.f)}</div>
+    </div>`).join('')}
+    </div>
+  </div>`;
+
+  // Footer
+  html += `<div class="footer">
+    <div>Sources: Post-sprint survey (5 responses), written feedback (Julie, Amanda), Gemini meeting transcripts (Days 1–4 retro). Facilitator feedback excluded (Lucia, Diana, Nicolae, Radu). Onboarding workflow content feedback excluded.</div>
+    <div>Compiled April 16, 2026</div>
+  </div>`;
+
+  document.getElementById('app').innerHTML = html;
+}
+
+render();
+</script>
+</body>
+</html>
